@@ -1,3 +1,10 @@
+## [0.7.6](https://github.com/sot1986/appsync-precognition/compare/v0.7.5...v0.7.6) (2026-12-01)
+
+
+### Bug Fixes
+
+* **rules:** avoid Infinity defaults in betweenRule ([d7c7078](https://github.com/sot1986/appsync-precognition/commit/d7c70785e2145d1f06406c700315aafca789597f))
+
 ## [0.7.5](https://github.com/sot1986/appsync-precognition/compare/v0.7.4...v0.7.5) (2026-08-03)
 
 
