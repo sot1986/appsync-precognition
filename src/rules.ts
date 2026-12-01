@@ -76,11 +76,14 @@ export function parse<T>(
 
 function betweenRule<T>(
   { value, msg, errors }: ParseOptions<T>,
-  minV: number = -Infinity,
-  maxV: number = Infinity,
+  minV?: number,
+  maxV?: number,
   strict = false,
 ): ParsedRule<T> {
-  const [min, max] = [maxV === Infinity, minV === -Infinity]
+  const hasMin = typeof minV === 'number'
+  const hasMax = typeof maxV === 'number'
+  const min = hasMin && !hasMax
+  const max = !hasMin && hasMax
   const result: ParsedRule<T> = {
     check: false,
     msg: msg ?? (min
@@ -100,11 +103,16 @@ function betweenRule<T>(
       ':max': `${maxV}`,
     },
   }
-  if (typeof value === 'number')
-    result.check = strict ? value > minV && value < maxV : value >= minV && value <= maxV
+  if (typeof value === 'number') {
+    const minOk = !hasMin || (strict ? value > minV : value >= minV)
+    const maxOk = !hasMax || (strict ? value < maxV : value <= maxV)
+    result.check = minOk && maxOk
+  }
 
   if (typeof value === 'string') {
-    result.check = value.length >= minV && value.length <= maxV
+    const minOk = !hasMin || value.length >= minV
+    const maxOk = !hasMax || value.length <= maxV
+    result.check = minOk && maxOk
     result.msg = msg ?? (min
       ? errors.minString
       : max
@@ -112,14 +120,16 @@ function betweenRule<T>(
         : errors.betweenString)
   }
   if (isArray(value)) {
-    result.check = value.length >= minV && value.length <= maxV
+    const minOk = !hasMin || value.length >= minV
+    const maxOk = !hasMax || value.length <= maxV
+    result.check = minOk && maxOk
     result.msg = msg ?? (min
       ? errors.minArray
       : max
         ? errors.maxArray
         : errors.betweenArray)
   }
-  return result;
+  return result
 }
 
 function regexRule<T>(opt: ParseOptions<T>, ...pat: string[]): ParsedRule<T> {
